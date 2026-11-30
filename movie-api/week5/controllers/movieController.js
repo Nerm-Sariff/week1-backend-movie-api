@@ -9,154 +9,67 @@ import {
 
 // GET all movies
 export async function getMovies(req, res) {
-    try {
-        const movies = await findAll(req.query);
-
-        res.status(200).json(movies);
-    } catch (error) {
-        console.error("GET all movies error:", error);
-
-        res.status(500).json({
-            message: "Failed to retrieve movies"
-        });
-    }
+    const movies = await findAll(req.query);
+    res.status(200).json(movies);
 }
 
-// GET one movie by ID
+// GET movie by ID
 export async function getMovieById(req, res) {
-    try {
-        const movie = await findById(req.params.id);
+    const movie = await findById(res.locals.movieId);
 
-        if (!movie) {
-            return res.status(404).json({
-                message: "Movie not found"
-            });
-        }
-
-        res.status(200).json(movie);
-    } catch (error) {
-        console.error("GET movie error:", error);
-
-        res.status(500).json({
-            message: "Failed to retrieve movie"
+    if (!movie) {
+        return res.status(404).json({
+            message: "Movie not found"
         });
     }
+
+    res.status(200).json(movie);
 }
 
-// POST - create a new movie
+// POST - create movie
 export async function addMovie(req, res) {
-    try {
-        const { title, year } = req.body;
+    const newMovie = await create(req.body);
 
-        if (!title || year === undefined) {
-            return res.status(400).json({
-                message: "Title and year are required"
-            });
-        }
-
-        const newMovie = await create({
-            title,
-            year
-        });
-
-        res.location(`/movies/${newMovie.id}`)
-            .status(201)
-            .json(newMovie);
-
-    } catch (error) {
-        console.error("POST movie error:", error);
-
-        res.status(500).json({
-            message: "Failed to create movie"
-        });
-    }
+    res.location(`/movies/${newMovie.id}`)
+        .status(201)
+        .json(newMovie);
 }
 
-// PUT - replace an existing movie
+// PUT - replace movie
 export async function replaceMovie(req, res) {
-    try {
-        const { title, year } = req.body;
+    const movie = await replace(res.locals.movieId, req.body);
 
-        if (!title || year === undefined) {
-            return res.status(400).json({
-                message: "Title and year are required"
-            });
-        }
-
-        const movie = await replace(req.params.id, {
-            title,
-            year
-        });
-
-        if (!movie) {
-            return res.status(404).json({
-                message: "Movie not found"
-            });
-        }
-
-        res.status(200).json(movie);
-
-    } catch (error) {
-        console.error("PUT movie error:", error);
-
-        res.status(500).json({
-            message: "Failed to replace movie"
+    if (!movie) {
+        return res.status(404).json({
+            message: "Movie not found"
         });
     }
+
+    res.status(200).json(movie);
 }
 
-// PATCH - update selected movie fields
+// PATCH - update selected fields
 export async function updateMovie(req, res) {
-    try {
-        const { title, year } = req.body;
+    const movie = await update(res.locals.movieId, req.body);
 
-        const updates = {};
-
-        if (title !== undefined) {
-            updates.title = title;
-        }
-
-        if (year !== undefined) {
-            updates.year = year;
-        }
-
-        const movie = await update(req.params.id, updates);
-
-        if (!movie) {
-            return res.status(404).json({
-                message: "Movie not found"
-            });
-        }
-
-        res.status(200).json(movie);
-
-    } catch (error) {
-        console.error("PATCH movie error:", error);
-
-        res.status(500).json({
-            message: "Failed to update movie"
+    if (!movie) {
+        return res.status(404).json({
+            message: "Movie not found"
         });
     }
+
+    res.status(200).json(movie);
 }
 
-// DELETE a movie
+// DELETE movie
 export async function deleteMovie(req, res) {
-    try {
-        const deleted = await remove(req.params.id);
+    const deleted = await remove(res.locals.movieId);
 
-        if (!deleted) {
-            return res.status(404).json({
-                message: "Movie not found"
-            });
-        }
-
-        res.status(204).send();
-
-    } catch (error) {
-        console.error("DELETE movie error:", error);
-
-        res.status(500).json({
-            message: "Failed to delete movie"
+    if (!deleted) {
+        return res.status(404).json({
+            message: "Movie not found"
         });
     }
+
+    res.status(204).send();
 }

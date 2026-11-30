@@ -11,6 +11,14 @@ import {
 
 import { validateMovieId } from "../middleware/validateMovieId.js";
 
+import { validateMovie } from "../middleware/validateMovie.js";
+
+import {
+    createMovieSchema,
+    replaceMovieSchema,
+    updateMovieSchema
+} from "../validation/movieValidation.js";
+
 const router = express.Router();
 
 // GET all movies
@@ -19,14 +27,28 @@ router.get("/", getMovies);
 // GET movie by ID
 router.get("/:id", validateMovieId, getMovieById);
 
-// CREATE movie
-router.post("/", addMovie);
+// POST - create movie
+router.post(
+    "/",
+    validateMovie(createMovieSchema),
+    addMovie
+);
 
-// REPLACE movie
-router.put("/:id", replaceMovie);
+// PUT - replace movie
+router.put(
+    "/:id",
+    validateMovieId,
+    validateMovie(replaceMovieSchema),
+    replaceMovie
+);
 
-// PARTIAL UPDATE movie
-router.patch("/:id", updateMovie);
+// PATCH - partially update movie
+router.patch(
+    "/:id",
+    validateMovieId,
+    validateMovie(updateMovieSchema),
+    updateMovie
+);
 
 // DELETE movie
 router.delete("/:id", validateMovieId, deleteMovie);
