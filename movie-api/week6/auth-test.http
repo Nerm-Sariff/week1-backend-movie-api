@@ -1,0 +1,42 @@
+### Login
+# @name login
+POST http://localhost:3002/users/login
+Content-Type: application/json
+
+{
+    "email": "hannamontaba@example.com",
+    "password": "password"
+}
+
+### Read JWT token from login response
+@token = {{login.response.body.$.token}}
+
+### Public request - Get all movies
+GET http://localhost:3002/movies
+
+### Public request - Get movie by ID
+GET http://localhost:3002/movies/2
+
+### Protected request - Create movie
+POST http://localhost:3002/movies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "title": "Sprider Man: Across the Spider-Verse",
+    "director": "Destin Daniel",
+    "year": 2026
+}
+
+### Protected request - Update movie
+PATCH http://localhost:3002/movies/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "director": "Updated Test Director"
+}
+
+### Admin-only request - Delete movie
+DELETE http://localhost:3002/movies/2
+Authorization: Bearer {{token}}
